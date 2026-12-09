@@ -51,10 +51,10 @@ RAG/
 - [x] Unit tests for loading and chunking
 
 ### Milestone 2: Retrieval
-- [ ] Tokenizer with stopword removal
-- [ ] BM25 index with top-k search
-- [ ] Save / load the index as JSON
-- [ ] Unit tests for tokenizer and BM25
+- [x] Tokenizer with stopword removal
+- [x] BM25 index with top-k search
+- [x] Save / load the index as JSON
+- [x] Unit tests for tokenizer and BM25
 
 ### Milestone 3: Question answering + CLI
 - [ ] Sample document corpus
