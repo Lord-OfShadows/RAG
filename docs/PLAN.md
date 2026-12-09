@@ -45,10 +45,10 @@ RAG/
 - [x] `pyproject.toml`, package skeleton, test setup
 
 ### Milestone 1: Ingestion
-- [ ] `Document` and `Chunk` data models
-- [ ] Loader for `.txt` / `.md` files from a directory
-- [ ] Chunker: split by paragraphs and pack into size-bounded chunks with overlap
-- [ ] Unit tests for loading and chunking
+- [x] `Document` and `Chunk` data models
+- [x] Loader for `.txt` / `.md` files from a directory
+- [x] Chunker: split by paragraphs and pack into size-bounded chunks with overlap
+- [x] Unit tests for loading and chunking
 
 ### Milestone 2: Retrieval
 - [ ] Tokenizer with stopword removal
