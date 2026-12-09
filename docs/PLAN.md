@@ -57,11 +57,11 @@ RAG/
 - [x] Unit tests for tokenizer and BM25
 
 ### Milestone 3: Question answering + CLI
-- [ ] Sample document corpus
-- [ ] Extractive answer generator (picks best sentences, cites sources)
-- [ ] `RAGPipeline` combining ingest, index, retrieve and generate
-- [ ] CLI: `ingest` and `query` commands
-- [ ] End-to-end tests
+- [x] Sample document corpus
+- [x] Extractive answer generator (picks best sentences, cites sources)
+- [x] `RAGPipeline` combining ingest, index, retrieve and generate
+- [x] CLI: `ingest` and `query` commands
+- [x] End-to-end tests
 
 ### Milestone 4: LLM generation (planned)
 - [ ] `Generator` interface with pluggable backends
