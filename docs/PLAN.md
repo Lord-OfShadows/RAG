@@ -1,0 +1,80 @@
+# MiniRAG: Project Plan
+
+## Goal
+
+Build a small Retrieval-Augmented Generation (RAG) system that:
+
+1. Ingests a folder of `.txt` / `.md` documents.
+2. Splits them into overlapping chunks.
+3. Builds a searchable index (BM25 to start; embeddings later).
+4. Answers questions by retrieving the top-k chunks and generating an answer
+   that cites its sources.
+
+The core has **no third-party runtime dependencies** (only the Python standard
+library), so it runs anywhere with Python 3.10+. An LLM backend is planned as an
+optional add-on.
+
+## Directory structure
+
+```
+RAG/
+├── README.md
+├── pyproject.toml            # package metadata, pytest config
+├── docs/
+│   └── PLAN.md               # this file
+├── data/
+│   └── sample_docs/          # small sample corpus for demos and tests
+├── src/
+│   └── minirag/
+│       ├── __init__.py
+│       ├── documents.py      # Document / Chunk data models + loader
+│       ├── chunking.py       # text splitting with overlap
+│       ├── tokenizer.py      # lowercasing, stopwords, tokenization
+│       ├── bm25.py           # BM25 index (build, search, save, load)
+│       ├── generator.py      # answer generation (extractive; LLM later)
+│       ├── pipeline.py       # ties ingest -> index -> retrieve -> answer
+│       └── cli.py            # `python -m minirag ingest|query`
+└── tests/                    # pytest test suite, one file per module
+```
+
+## Milestones
+
+### Milestone 0: Scaffolding
+- [x] README, .gitignore, git repo
+- [ ] Plan and directory structure
+- [ ] `pyproject.toml`, package skeleton, test setup
+
+### Milestone 1: Ingestion
+- [ ] `Document` and `Chunk` data models
+- [ ] Loader for `.txt` / `.md` files from a directory
+- [ ] Chunker: split by paragraphs and pack into size-bounded chunks with overlap
+- [ ] Unit tests for loading and chunking
+
+### Milestone 2: Retrieval
+- [ ] Tokenizer with stopword removal
+- [ ] BM25 index with top-k search
+- [ ] Save / load the index as JSON
+- [ ] Unit tests for tokenizer and BM25
+
+### Milestone 3: Question answering + CLI
+- [ ] Sample document corpus
+- [ ] Extractive answer generator (picks best sentences, cites sources)
+- [ ] `RAGPipeline` combining ingest, index, retrieve and generate
+- [ ] CLI: `ingest` and `query` commands
+- [ ] End-to-end tests
+
+### Milestone 4: LLM generation (planned)
+- [ ] `Generator` interface with pluggable backends
+- [ ] Claude API backend (optional dependency, enabled via `ANTHROPIC_API_KEY`)
+- [ ] Prompt template that grounds answers in the retrieved context
+
+### Milestone 5: Better retrieval (planned)
+- [ ] Embedding-based dense retrieval
+- [ ] Hybrid scoring (BM25 + dense) and re-ranking
+- [ ] Evaluation script with a small question/answer set (recall@k, MRR)
+
+## How we work
+
+- Each milestone is delivered as a series of small commits directly on `main`.
+- Every commit must leave the test suite passing (`python -m pytest`).
+- Features are tested with the sample corpus in `data/sample_docs/`.
