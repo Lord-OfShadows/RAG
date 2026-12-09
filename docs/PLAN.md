@@ -41,8 +41,8 @@ RAG/
 
 ### Milestone 0: Scaffolding
 - [x] README, .gitignore, git repo
-- [ ] Plan and directory structure
-- [ ] `pyproject.toml`, package skeleton, test setup
+- [x] Plan and directory structure
+- [x] `pyproject.toml`, package skeleton, test setup
 
 ### Milestone 1: Ingestion
 - [ ] `Document` and `Chunk` data models
