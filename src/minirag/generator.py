@@ -82,3 +82,27 @@ class ExtractiveGenerator:
 
         text = " ".join(f"{sentence} [{source_no}]" for sentence, source_no in chosen)
         return Answer(text, results)
+
+
+GENERATOR_CHOICES = ("auto", "extractive", "claude")
+
+
+def make_generator(name: str = "auto", **claude_options) -> Generator:
+    """Build a generator by name.
+
+    ``auto`` uses Claude when ``ANTHROPIC_API_KEY`` is set and the ``anthropic``
+    package is installed, and the extractive generator otherwise.
+    """
+    if name not in GENERATOR_CHOICES:
+        raise ValueError(f"unknown generator {name!r}; choose from {GENERATOR_CHOICES}")
+    if name == "auto":
+        import importlib.util
+        import os
+
+        has_sdk = importlib.util.find_spec("anthropic") is not None
+        name = "claude" if os.environ.get("ANTHROPIC_API_KEY") and has_sdk else "extractive"
+    if name == "claude":
+        from .llm import ClaudeGenerator
+
+        return ClaudeGenerator(**claude_options)
+    return ExtractiveGenerator()
