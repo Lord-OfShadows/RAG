@@ -12,6 +12,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+claude = ["anthropic>=1"]
 
 [project.scripts]
 minirag = "minirag.cli:main"
