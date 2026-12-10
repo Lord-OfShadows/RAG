@@ -65,8 +65,28 @@ def test_cli_ingest_then_query(tmp_path, capsys):
     index = tmp_path / "idx.json"
     assert main(["ingest", str(SAMPLE_DOCS), "--index", str(index)]) == 0
     assert index.exists()
-    assert main(["query", "Which planet is the hottest?", "--index", str(index)]) == 0
+    question = ["query", "Which planet is the hottest?", "--index", str(index)]
+    assert main(question + ["--generator", "extractive"]) == 0
     assert "Venus" in capsys.readouterr().out
+
+
+def test_cli_query_with_claude_generator(tmp_path, capsys, monkeypatch):
+    from minirag.generator import Answer
+    from minirag.llm import ClaudeGenerator
+
+    seen = {}
+
+    def fake_generate(self, query, results):
+        seen["model"] = self.model
+        return Answer("Venus [1]", results)
+
+    monkeypatch.setattr(ClaudeGenerator, "generate", fake_generate)
+    index = tmp_path / "idx.json"
+    main(["ingest", str(SAMPLE_DOCS), "--index", str(index)])
+    args = ["query", "Hottest planet?", "--index", str(index)]
+    assert main(args + ["--generator", "claude", "--model", "claude-sonnet-5-5"]) == 0
+    assert "Venus [1]" in capsys.readouterr().out
+    assert seen["model"] == "claude-sonnet-5-5"
 
 
 def test_cli_query_without_index_fails(tmp_path, capsys):

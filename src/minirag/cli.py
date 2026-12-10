@@ -3,6 +3,7 @@
     python -m minirag ingest data/sample_docs --index .minirag/index.json
     python -m minirag query "Which planet is the hottest?" --index .minirag/index.json
     python -m minirag query --index .minirag/index.json        # interactive
+    python -m minirag query "..." --generator claude           # answer with Claude
 """
 
 from __future__ import annotations
@@ -11,6 +12,8 @@ import argparse
 import sys
 from pathlib import Path
 
+from .generator import GENERATOR_CHOICES, make_generator
+from .llm import DEFAULT_MODEL
 from .pipeline import RAGPipeline
 
 DEFAULT_INDEX = Path(".minirag") / "index.json"
@@ -30,6 +33,13 @@ def _build_parser() -> argparse.ArgumentParser:
     query.add_argument("question", nargs="?", help="Omit for interactive mode.")
     query.add_argument("--index", type=Path, default=DEFAULT_INDEX)
     query.add_argument("--top-k", type=int, default=3)
+    query.add_argument(
+        "--generator",
+        choices=GENERATOR_CHOICES,
+        default="auto",
+        help="auto uses Claude when ANTHROPIC_API_KEY is set (default: auto).",
+    )
+    query.add_argument("--model", default=DEFAULT_MODEL, help="Claude model ID.")
     return parser
 
 
@@ -45,7 +55,8 @@ def _cmd_query(args: argparse.Namespace) -> int:
     if not args.index.exists():
         print(f"Index not found: {args.index}. Run 'minirag ingest' first.", file=sys.stderr)
         return 1
-    pipeline = RAGPipeline.from_index_file(args.index, top_k=args.top_k)
+    generator = make_generator(args.generator, model=args.model)
+    pipeline = RAGPipeline.from_index_file(args.index, top_k=args.top_k, generator=generator)
 
     if args.question:
         print(pipeline.ask(args.question).format())
@@ -70,6 +81,6 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "ingest":
             return _cmd_ingest(args)
         return _cmd_query(args)
-    except (NotADirectoryError, ValueError) as exc:
+    except (NotADirectoryError, ValueError, RuntimeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
