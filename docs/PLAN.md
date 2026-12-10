@@ -11,8 +11,8 @@ Build a small Retrieval-Augmented Generation (RAG) system that:
    that cites its sources.
 
 The core has **no third-party runtime dependencies** (only the Python standard
-library), so it runs anywhere with Python 3.10+. An LLM backend is planned as an
-optional add-on.
+library), so it runs anywhere with Python 3.10+. A Claude API backend is
+available as an optional add-on.
 
 ## Directory structure
 
@@ -31,7 +31,9 @@ RAG/
 │       ├── chunking.py       # text splitting with overlap
 │       ├── tokenizer.py      # lowercasing, stopwords, tokenization
 │       ├── bm25.py           # BM25 index (build, search, save, load)
-│       ├── generator.py      # answer generation (extractive; LLM later)
+│       ├── generator.py      # Generator protocol, extractive generator, factory
+│       ├── prompts.py        # grounded prompt template for LLM generators
+│       ├── llm.py            # Claude API generator (optional dependency)
 │       ├── pipeline.py       # ties ingest -> index -> retrieve -> answer
 │       └── cli.py            # `python -m minirag ingest|query`
 └── tests/                    # pytest test suite, one file per module
@@ -63,10 +65,10 @@ RAG/
 - [x] CLI: `ingest` and `query` commands
 - [x] End-to-end tests
 
-### Milestone 4: LLM generation (planned)
-- [ ] `Generator` interface with pluggable backends
-- [ ] Claude API backend (optional dependency, enabled via `ANTHROPIC_API_KEY`)
-- [ ] Prompt template that grounds answers in the retrieved context
+### Milestone 4: LLM generation
+- [x] `Generator` interface with pluggable backends
+- [x] Claude API backend (optional dependency, enabled via `ANTHROPIC_API_KEY`)
+- [x] Prompt template that grounds answers in the retrieved context
 
 ### Milestone 5: Better retrieval (planned)
 - [ ] Embedding-based dense retrieval
