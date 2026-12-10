@@ -20,16 +20,18 @@ _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 
 def _split_words(text: str, chunk_size: int) -> list[str]:
     pieces: list[str] = []
-    current = ""
+    current: list[str] = []
+    current_len = 0
     for word in text.split():
-        candidate = f"{current} {word}" if current else word
-        if len(candidate) <= chunk_size or not current:
-            current = candidate
+        if current and current_len + 1 + len(word) > chunk_size:
+            pieces.append(" ".join(current))
+            current = [word]
+            current_len = len(word)
         else:
-            pieces.append(current)
-            current = word
+            current_len += len(word) + (1 if current else 0)
+            current.append(word)
     if current:
-        pieces.append(current)
+        pieces.append(" ".join(current))
     return pieces
 
 
@@ -59,26 +61,32 @@ def split_text(text: str, chunk_size: int = 500, overlap: int = 100) -> list[str
     if overlap < 0 or overlap >= chunk_size:
         raise ValueError("overlap must be >= 0 and smaller than chunk_size")
 
-    pieces = _split_into_pieces(text, chunk_size)
     chunks: list[str] = []
     current: list[str] = []
+    current_len = 0  # length of " ".join(current)
 
-    def length(parts: list[str]) -> int:
-        return sum(len(p) for p in parts) + max(len(parts) - 1, 0)
-
-    for piece in pieces:
-        if current and length(current + [piece]) > chunk_size:
+    for piece in _split_into_pieces(text, chunk_size):
+        piece_len = len(piece)
+        if current and current_len + 1 + piece_len > chunk_size:
             chunks.append(" ".join(current))
             # Carry trailing pieces forward as overlap.
-            carried: list[str] = []
-            for prev in reversed(current):
-                if length([prev] + carried) > overlap:
+            start = len(current)
+            carried_len = 0
+            for i in range(len(current) - 1, -1, -1):
+                extra = len(current[i]) + (1 if start < len(current) else 0)
+                if carried_len + extra > overlap:
                     break
-                carried.insert(0, prev)
+                carried_len += extra
+                start = i
             # Drop overlap if it would not leave room for the new piece.
-            while carried and length(carried + [piece]) > chunk_size:
-                carried.pop(0)
-            current = carried
+            while start < len(current) and carried_len + 1 + piece_len > chunk_size:
+                carried_len -= len(current[start])
+                start += 1
+                if start < len(current):
+                    carried_len -= 1  # separator before the new first piece
+            current = current[start:]
+            current_len = carried_len
+        current_len += piece_len + (1 if current else 0)
         current.append(piece)
 
     if current:
