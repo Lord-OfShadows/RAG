@@ -1,0 +1,12 @@
+[
+  {"question": "Which planet is the hottest?", "relevant": ["inner_planets.md"]},
+  {"question": "Why is Mars red?", "relevant": ["inner_planets.md"]},
+  {"question": "Which planet is the smallest?", "relevant": ["inner_planets.md"]},
+  {"question": "What is the largest moon in the solar system?", "relevant": ["outer_planets.md"]},
+  {"question": "What are Saturn's rings made of?", "relevant": ["outer_planets.md"]},
+  {"question": "Which planet is farthest from the Sun?", "relevant": ["outer_planets.md"]},
+  {"question": "What are ice giants made of?", "relevant": ["outer_planets.md"]},
+  {"question": "Where is the asteroid belt?", "relevant": ["small_bodies.txt"]},
+  {"question": "Where do long-period comets come from?", "relevant": ["small_bodies.txt"]},
+  {"question": "Why do comets have tails?", "relevant": ["small_bodies.txt"]}
+]
