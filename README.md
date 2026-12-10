@@ -23,8 +23,9 @@ documents (.txt/.md) -> chunker -> BM25 index -> top-k chunks -> generator -> ci
 | `generator.py` | `Generator` protocol, extractive generator, `make_generator` |
 | `prompts.py` | Prompt template that grounds LLM answers in retrieved chunks |
 | `llm.py` | `ClaudeGenerator`: answers with the Claude API (optional) |
+| `evaluation.py` | Retrieval metrics (recall@k, MRR) over an eval set |
 | `pipeline.py` | `RAGPipeline`: ingest, retrieve, ask |
-| `cli.py` | `minirag ingest` / `minirag query` |
+| `cli.py` | `minirag ingest` / `minirag query` / `minirag eval` |
 
 ## Setup
 
@@ -98,6 +99,18 @@ from minirag.pipeline import RAGPipeline
 rag = RAGPipeline.from_directory("data/sample_docs", generator=ClaudeGenerator())
 print(rag.ask("Why is Mars red?").format())
 ```
+
+## Evaluating retrieval
+
+`data/eval/questions.json` lists sample questions with the documents that
+answer them. Score the index against it:
+
+```bash
+minirag eval data/eval/questions.json --top-k 3
+```
+
+This prints recall@k (share of questions with a relevant document in the top
+k) and MRR (mean reciprocal rank of the first relevant document).
 
 ## Tests
 

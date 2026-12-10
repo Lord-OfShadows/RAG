@@ -23,7 +23,8 @@ RAG/
 ├── docs/
 │   └── PLAN.md               # this file
 ├── data/
-│   └── sample_docs/          # small sample corpus for demos and tests
+│   ├── sample_docs/          # small sample corpus for demos and tests
+│   └── eval/questions.json   # question -> relevant document eval set
 ├── src/
 │   └── minirag/
 │       ├── __init__.py
@@ -34,6 +35,7 @@ RAG/
 │       ├── generator.py      # Generator protocol, extractive generator, factory
 │       ├── prompts.py        # grounded prompt template for LLM generators
 │       ├── llm.py            # Claude API generator (optional dependency)
+│       ├── evaluation.py     # retrieval metrics: recall@k, MRR
 │       ├── pipeline.py       # ties ingest -> index -> retrieve -> answer
 │       └── cli.py            # `python -m minirag ingest|query`
 └── tests/                    # pytest test suite, one file per module
@@ -73,7 +75,7 @@ RAG/
 ### Milestone 5: Better retrieval (planned)
 - [ ] Embedding-based dense retrieval
 - [ ] Hybrid scoring (BM25 + dense) and re-ranking
-- [ ] Evaluation script with a small question/answer set (recall@k, MRR)
+- [x] Evaluation script with a small question/answer set (recall@k, MRR)
 
 ## How we work
 

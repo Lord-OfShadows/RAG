@@ -52,3 +52,21 @@ def test_invalid_arguments(index):
         evaluate(index, [], k=3)
     with pytest.raises(ValueError):
         evaluate(index, [EvalItem("q", {"a"})], k=0)
+
+
+def test_cli_eval(tmp_path, capsys):
+    from minirag.cli import main
+
+    index_path = tmp_path / "idx.json"
+    assert main(["ingest", str(SAMPLE_DOCS), "--index", str(index_path)]) == 0
+    assert main(["eval", str(EVAL_SET), "--index", str(index_path), "--top-k", "2"]) == 0
+    assert "recall@2:" in capsys.readouterr().out
+
+
+def test_cli_eval_missing_set_fails(tmp_path, capsys):
+    from minirag.cli import main
+
+    index_path = tmp_path / "idx.json"
+    main(["ingest", str(SAMPLE_DOCS), "--index", str(index_path)])
+    assert main(["eval", str(tmp_path / "none.json"), "--index", str(index_path)]) == 1
+    assert "Error" in capsys.readouterr().err

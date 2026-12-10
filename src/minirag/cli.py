@@ -4,6 +4,7 @@
     python -m minirag query "Which planet is the hottest?" --index .minirag/index.json
     python -m minirag query --index .minirag/index.json        # interactive
     python -m minirag query "..." --generator claude           # answer with Claude
+    python -m minirag eval data/eval/questions.json --index .minirag/index.json
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from .evaluation import evaluate, load_eval_set
 from .generator import GENERATOR_CHOICES, make_generator
 from .llm import DEFAULT_MODEL
 from .pipeline import RAGPipeline
@@ -40,6 +42,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="auto uses Claude when ANTHROPIC_API_KEY is set (default: auto).",
     )
     query.add_argument("--model", default=DEFAULT_MODEL, help="Claude model ID.")
+
+    ev = sub.add_parser("eval", help="Measure retrieval recall@k and MRR.")
+    ev.add_argument("eval_set", type=Path, help="JSON list of {question, relevant}.")
+    ev.add_argument("--index", type=Path, default=DEFAULT_INDEX)
+    ev.add_argument("--top-k", type=int, default=3)
     return parser
 
 
@@ -75,12 +82,23 @@ def _cmd_query(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_eval(args: argparse.Namespace) -> int:
+    if not args.index.exists():
+        print(f"Index not found: {args.index}. Run 'minirag ingest' first.", file=sys.stderr)
+        return 1
+    pipeline = RAGPipeline.from_index_file(args.index)
+    print(evaluate(pipeline.index, load_eval_set(args.eval_set), k=args.top_k).format())
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     try:
         if args.command == "ingest":
             return _cmd_ingest(args)
+        if args.command == "eval":
+            return _cmd_eval(args)
         return _cmd_query(args)
-    except (NotADirectoryError, ValueError, RuntimeError) as exc:
+    except (FileNotFoundError, NotADirectoryError, ValueError, RuntimeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
