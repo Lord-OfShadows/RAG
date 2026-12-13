@@ -6,7 +6,7 @@ Build a small Retrieval-Augmented Generation (RAG) system that:
 
 1. Ingests a folder of `.txt` / `.md` documents.
 2. Splits them into overlapping chunks.
-3. Builds a searchable index (BM25 to start; embeddings later).
+3. Builds a searchable index (BM25 or dense embeddings).
 4. Answers questions by retrieving the top-k chunks and generating an answer
    that cites its sources.
 
@@ -32,6 +32,8 @@ RAG/
 │       ├── chunking.py       # text splitting with overlap
 │       ├── tokenizer.py      # lowercasing, stopwords, tokenization
 │       ├── bm25.py           # BM25 index (build, search, save, load)
+│       ├── dense.py          # embedders + dense (cosine) index
+│       ├── retrieval.py      # Retriever protocol, index factory/loader
 │       ├── generator.py      # Generator protocol, extractive generator, factory
 │       ├── prompts.py        # grounded prompt template for LLM generators
 │       ├── llm.py            # Claude API generator (optional dependency)
@@ -73,7 +75,7 @@ RAG/
 - [x] Prompt template that grounds answers in the retrieved context
 
 ### Milestone 5: Better retrieval (planned)
-- [ ] Embedding-based dense retrieval
+- [x] Embedding-based dense retrieval
 - [ ] Hybrid scoring (BM25 + dense) and re-ranking
 - [x] Evaluation script with a small question/answer set (recall@k, MRR)
 

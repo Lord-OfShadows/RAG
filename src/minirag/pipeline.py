@@ -8,16 +8,17 @@ from .bm25 import BM25Index, SearchResult
 from .chunking import chunk_documents
 from .documents import load_directory
 from .generator import Answer, ExtractiveGenerator, Generator
+from .retrieval import Retriever, load_index
 
 
 class RAGPipeline:
     def __init__(
         self,
-        index: BM25Index | None = None,
+        index: Retriever | None = None,
         generator: Generator | None = None,
         top_k: int = 3,
     ) -> None:
-        self.index = index or BM25Index()
+        self.index = index if index is not None else BM25Index()
         self.generator = generator or ExtractiveGenerator()
         self.top_k = top_k
 
@@ -35,7 +36,7 @@ class RAGPipeline:
 
     @classmethod
     def from_index_file(cls, path: str | Path, **kwargs) -> "RAGPipeline":
-        return cls(index=BM25Index.load(path), **kwargs)
+        return cls(index=load_index(path), **kwargs)
 
     def ingest(self, directory: str | Path, chunk_size: int = 500, overlap: int = 100) -> int:
         """Load, chunk and index every document in a directory.

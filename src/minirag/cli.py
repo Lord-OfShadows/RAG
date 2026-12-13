@@ -1,6 +1,7 @@
 """Command-line interface.
 
     python -m minirag ingest data/sample_docs --index .minirag/index.json
+    python -m minirag ingest data/sample_docs --retriever dense   # embeddings
     python -m minirag query "Which planet is the hottest?" --index .minirag/index.json
     python -m minirag query --index .minirag/index.json        # interactive
     python -m minirag query "..." --generator claude           # answer with Claude
@@ -17,6 +18,7 @@ from .evaluation import evaluate, load_eval_set
 from .generator import GENERATOR_CHOICES, make_generator
 from .llm import DEFAULT_MODEL
 from .pipeline import RAGPipeline
+from .retrieval import RETRIEVER_CHOICES, make_retriever
 
 DEFAULT_INDEX = Path(".minirag") / "index.json"
 
@@ -30,6 +32,12 @@ def _build_parser() -> argparse.ArgumentParser:
     ingest.add_argument("--index", type=Path, default=DEFAULT_INDEX)
     ingest.add_argument("--chunk-size", type=int, default=500)
     ingest.add_argument("--overlap", type=int, default=100)
+    ingest.add_argument(
+        "--retriever",
+        choices=RETRIEVER_CHOICES,
+        default="bm25",
+        help="bm25 (keyword) or dense (embeddings). Default: bm25.",
+    )
 
     query = sub.add_parser("query", help="Ask a question against an index.")
     query.add_argument("question", nargs="?", help="Omit for interactive mode.")
@@ -51,10 +59,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _cmd_ingest(args: argparse.Namespace) -> int:
-    pipeline = RAGPipeline()
+    pipeline = RAGPipeline(index=make_retriever(args.retriever))
     count = pipeline.ingest(args.directory, chunk_size=args.chunk_size, overlap=args.overlap)
     pipeline.save(args.index)
-    print(f"Indexed {count} chunks from {args.directory} -> {args.index}")
+    print(f"Indexed {count} chunks ({args.retriever}) from {args.directory} -> {args.index}")
     return 0
 
 

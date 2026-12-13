@@ -3,7 +3,7 @@
 A small, dependency-free Retrieval-Augmented Generation (RAG) toolkit in Python.
 
 MiniRAG ingests a folder of text/Markdown documents, splits them into chunks,
-indexes them with BM25, and answers questions by retrieving the most relevant
+indexes them with BM25 or dense embeddings, and answers questions by retrieving the most relevant
 chunks and composing an answer with source citations.
 
 See [docs/PLAN.md](docs/PLAN.md) for the roadmap and milestones.
@@ -11,7 +11,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the roadmap and milestones.
 ## How it works
 
 ```
-documents (.txt/.md) -> chunker -> BM25 index -> top-k chunks -> generator -> cited answer
+documents (.txt/.md) -> chunker -> BM25 / dense index -> top-k chunks -> generator -> cited answer
 ```
 
 | Module | Role |
@@ -20,6 +20,8 @@ documents (.txt/.md) -> chunker -> BM25 index -> top-k chunks -> generator -> ci
 | `chunking.py` | Paragraph/sentence-aware splitting with overlap |
 | `tokenizer.py` | Lowercasing, stopword removal, light stemming |
 | `bm25.py` | BM25 index with search and JSON save/load |
+| `dense.py` | `Embedder` protocol, `HashingEmbedder`, cosine `DenseIndex` |
+| `retrieval.py` | `Retriever` protocol, `make_retriever`, `load_index` |
 | `generator.py` | `Generator` protocol, extractive generator, `make_generator` |
 | `prompts.py` | Prompt template that grounds LLM answers in retrieved chunks |
 | `llm.py` | `ClaudeGenerator`: answers with the Claude API (optional) |
@@ -70,6 +72,34 @@ from minirag.pipeline import RAGPipeline
 
 rag = RAGPipeline.from_directory("data/sample_docs")
 print(rag.ask("Why is Mars red?").format())
+```
+
+## Dense retrieval
+
+`--retriever dense` at ingest time builds an embedding index instead of BM25:
+
+```bash
+minirag ingest data/sample_docs --retriever dense
+minirag query "Why is Mars red?"
+```
+
+`query` and `eval` detect the index type from the file. The built-in
+`HashingEmbedder` needs no extra packages: it hashes words and character
+3-grams into a 512-dimensional vector, so word variants ("planet" /
+"planetary") still match. Chunks are ranked by cosine similarity and those
+scoring 0.1 or less are dropped.
+
+Any object with `name`, `dim`, `config()` and `embed(texts)` can be used as
+the embedder, for example one wrapping a neural embedding model:
+
+```python
+from minirag.dense import DenseIndex
+from minirag.pipeline import RAGPipeline
+
+rag = RAGPipeline.from_directory("data/sample_docs", index=DenseIndex(embedder=my_embedder))
+rag.save("dense.json")
+# Embedders that are not built in must be passed back in when loading:
+index = DenseIndex.load("dense.json", embedder=my_embedder)
 ```
 
 ## Answering with Claude (optional)

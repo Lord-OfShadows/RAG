@@ -10,7 +10,10 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .bm25 import BM25Index
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .retrieval import Retriever
 
 
 @dataclass
@@ -47,7 +50,7 @@ def first_relevant_rank(doc_ids: list[str], relevant: set[str]) -> int | None:
     return None
 
 
-def evaluate(index: BM25Index, items: list[EvalItem], k: int = 3) -> EvalReport:
+def evaluate(index: "Retriever", items: list[EvalItem], k: int = 3) -> EvalReport:
     """Score retrieval over an eval set; recall@k here is the hit rate."""
     if k <= 0:
         raise ValueError("k must be positive")
